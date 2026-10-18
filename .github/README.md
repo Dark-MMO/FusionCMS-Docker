@@ -112,7 +112,7 @@ http://localhost:83
 
 ### Supported expansions
 
-| Emulator                             | Status |
+| Expansions                             | Status |
 |--------------------------------------|:--------:|
 | Classic                              | ✅ |
 | TBC                                  | ✅ |
@@ -123,10 +123,14 @@ http://localhost:83
 | Legion                               | ✅ |
 | Battle For Azeroth                   | ✅ |
 | Shadowlands                          | ✅ |
-| Classic (TBC , Wotlk, Cataclysm)     | ✅ |
 | Dragonflight                         | ✅ |
 | The War Within                       | ✅ |
 | Midnight                             | ✅ |
+| Classic TBC                          | ✅ |
+| Classic Wotlk                        | ✅ |
+| Classic Cataclysm                    | ✅ |
+| Classic Mists of Pandaria            | ✅ |
+| Forever                              | ✅ |
 
 ## Getting Started
 
