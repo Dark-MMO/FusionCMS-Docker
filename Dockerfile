@@ -13,8 +13,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # Fail the BUILD (not the installer page) if anything the CMS requires is missing.
 RUN php -r 'foreach (["mysqli","curl","openssl","soap","gd","gmp","mbstring","intl","json","xml","zip","zlib","dom","libxml"] as $e) { if (!extension_loaded($e)) { fwrite(STDERR, "missing PHP ext: $e\n"); exit(1); } }'
 
-COPY docker/apache-fusioncms.conf /etc/apache2/conf-available/fusioncms.conf
-COPY docker/php-fusioncms.ini     /usr/local/etc/php/conf.d/fusioncms.ini
+COPY apache-fusioncms.conf /etc/apache2/conf-available/fusioncms.conf
+COPY php-fusioncms.ini     /usr/local/etc/php/conf.d/fusioncms.ini
 RUN a2enconf fusioncms
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
@@ -31,7 +31,7 @@ RUN mkdir -p /usr/src/fusioncms-defaults \
     && cp -a writable           /usr/src/fusioncms-defaults/writable \
     && chown -R www-data:www-data /var/www/html
 
-COPY docker/entrypoint.sh /usr/local/bin/fusioncms-entrypoint
+COPY entrypoint.sh /usr/local/bin/fusioncms-entrypoint
 RUN chmod +x /usr/local/bin/fusioncms-entrypoint
 
 EXPOSE 80
