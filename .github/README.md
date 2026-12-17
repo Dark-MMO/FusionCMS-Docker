@@ -109,7 +109,7 @@ docker ps
 FusionCMS will be available at:
 
 ```
-http://localhost:83
+http://localhost:8080
 ```
 
 ### Supported emulators
