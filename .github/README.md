@@ -36,43 +36,62 @@ its ease of use and development, safe and secure codebase and dedication to simp
 Create a file named `compose.yaml` in your project directory:
 
 ```yaml
+
 services:
   fusioncms:
-    build: .
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: fusioncms:local
     container_name: fusioncms
-    ports:
-      - "83:80"
-    volumes:
-      - ./fusion/cms-main:/var/www/html
-      - ./fusion/storage-www:/var/www/html/storage
-      - ./fusion/uploads-www:/var/www/html/uploads
-    depends_on:
-      fusiondb:
-        condition: service_started
     restart: unless-stopped
-    networks:
-      - fusioncmsnetwork
 
-  fusiondb:
-    image: mariadb:10.6
-    container_name: fusioncms-db
     ports:
-      - "3307:3306"
+      - "8080:80"
+
     environment:
-      MYSQL_ROOT_PASSWORD: fusionroot
-      MYSQL_DATABASE: fusiondb
-      MYSQL_USER: fusionuser
-      MYSQL_PASSWORD: fusionpass
-    volumes:
-      - ./fusion/database:/var/lib/mysql
-    restart: unless-stopped
+      TZ: UTC
+      DB_HOST: mariadb
+      DB_PORT: 3306
+      DB_DATABASE: fusioncms
+      DB_USERNAME: fusioncms
+      DB_PASSWORD: ${DB_PASSWORD}
+
+    depends_on:
+      mariadb:
+        condition: service_healthy
+
     networks:
-      - fusioncmsnetwork
+      - fusion
+
+  mariadb:
+    image: mariadb:10.11
+    restart: unless-stopped
+
+    environment:
+      MARIADB_DATABASE: fusioncms
+      MARIADB_USER: fusioncms
+      MARIADB_PASSWORD: ${DB_PASSWORD}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+
+    volumes:
+      - mariadb_data:/var/lib/mysql
+
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+    networks:
+      - fusion
+
+volumes:
+  mariadb_data:
 
 networks:
-  fusioncmsnetwork:
-    name: fusioncms_network
-    driver: bridge
+  fusion:
+
 ```
 
 Start FusionCMS with:
