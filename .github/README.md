@@ -39,10 +39,7 @@ Create a file named `compose.yaml` in your project directory:
 
 services:
   fusioncms:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    image: fusioncms:local
+    image: ghcr.io/dark-mmo/fusioncms-docker:latest
     container_name: fusioncms
     restart: unless-stopped
 
