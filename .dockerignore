@@ -1,0 +1,11 @@
+.git
+.github
+.idea
+.vscode
+.env
+.env.*
+docker-compose.yml
+Dockerfile
+vendor/
+node_modules/
+*.log
