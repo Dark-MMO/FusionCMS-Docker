@@ -4,8 +4,9 @@
 .vscode
 .env
 .env.*
-docker-compose.yml
-Dockerfile
-vendor/
-node_modules/
+# The nested second copy of the CMS (180 MB, referenced by nothing)
+/fusion
+# Rebuilt inside the image by `composer install`
+/vendor
+/node_modules
 *.log
