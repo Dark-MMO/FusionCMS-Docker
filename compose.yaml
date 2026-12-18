@@ -29,7 +29,7 @@ services:
       MARIADB_PASSWORD: CHANGE_ME          
       MARIADB_ROOT_PASSWORD: CHANGE_ME_TOO
     volumes:
-      - /mnt/flux/fusioncms/mariadb:/var/lib/mysql
+      - /mnt/your-volume/fusioncms/mariadb:/var/lib/mysql
     healthcheck:
       test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
       interval: 10s
