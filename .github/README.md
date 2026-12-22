@@ -16,6 +16,107 @@
 
 [![Downloads](https://img.shields.io/github/downloads/FusionWowCMS/FusionCMS/total)](https://github.com/FusionWowCMS/FusionCMS/releases "Releases") ![Contributors](https://img.shields.io/github/contributors/FusionWowCMS/FusionCMS?color=dark-green) ![Issues](https://img.shields.io/github/issues/FusionWowCMS/FusionCMS) [![Discord](https://img.shields.io/discord/1116706973828775976.svg)](https://discord.gg/tnWTkZ7akZ "Our community hub on Discord") [![CodeFactor](https://www.codefactor.io/repository/github/fusionwowcms/fusioncms/badge/main)](https://www.codefactor.io/repository/github/fusionwowcms/fusioncms/overview/main)
 
+## Docker Compose
+
+Create a file named `compose.yaml` in your project directory:
+
+```yaml
+
+# FusionCMS - GUI-friendly (TrueNAS Custom App, Portainer, etc.): no build context,
+# no .env/env_file, everything inline.
+#
+# PERSISTENT STORAGE - pick ONE option (default = Option A):
+#
+#   Option A (default): Docker-managed named volumes. Nothing to create or chown;
+#            Docker stores them itself. Works anywhere.
+#   Option B: host folders (bind mounts), e.g. TrueNAS datasets under /mnt/.
+#            Easier to browse/back up. To switch: comment out the three "Option A"
+#            volume lines and the top-level `volumes:` block at the bottom,
+#            then uncomment the three "Option B" lines and fix the paths.
+#
+# WARNING: `docker compose down -v` (or deleting the app with "remove volumes")
+# permanently deletes Option A data, including the database.
+
+services:
+  fusioncms:
+    image: ghcr.io/dark-mmo/fusioncms-docker:latest
+    container_name: fusioncms
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    environment:
+      TZ: UTC
+    volumes:
+      # Option A - named volumes (default)
+      - fusioncms_config:/var/www/html/application/config
+      - fusioncms_writable:/var/www/html/writable
+      # Option B - host folders (adjust paths)
+      # - /mnt/your-volume/fusioncms/config:/var/www/html/application/config
+      # - /mnt/your-volume/fusioncms/writable:/var/www/html/writable
+    depends_on:
+      mariadb:
+        condition: service_healthy
+    networks:
+      - fusion
+
+  mariadb:
+    image: mariadb:10.11
+    container_name: fusioncms-db
+    restart: unless-stopped
+    # Optional while installing: speeds up the SQL import. Remove afterwards
+    # if you want full durability.
+    command: ["--innodb-flush-log-at-trx-commit=2"]
+    environment:
+      MARIADB_DATABASE: fusioncms
+      MARIADB_USER: fusioncms
+      MARIADB_PASSWORD: CHANGE_ME          # must not be empty
+      MARIADB_ROOT_PASSWORD: CHANGE_ME_TOO # must not be empty
+    volumes:
+      # Option A - named volume (default)
+      - fusioncms_mariadb:/var/lib/mysql
+      # Option B - host folder (adjust path)
+      # - /mnt/your-volume/fusioncms/mariadb:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    networks:
+      - fusion
+
+networks:
+  fusion:
+
+# Needed for Option A only. Remove this block when using Option B.
+volumes:
+  fusioncms_config:
+  fusioncms_writable:
+  fusioncms_mariadb:
+
+
+```
+
+Start FusionCMS with:
+
+```bash
+docker compose up -d
+```
+
+Check running containers:
+
+```bash
+docker ps
+```
+
+FusionCMS will be available at:
+
+```
+http://localhost:8080
+```
+
+
+
 ## Table Of Contents
 
 * [About the Project](#about-the-project)
