@@ -256,5 +256,5 @@ This project exists thanks to:
 ## Links
 
 <a href="">
-    <img src="" alt="Discord">
+    <img src="" alt="">
 </a>
