@@ -1,7 +1,7 @@
 <br/>
 <p align="center">
   <a href="https://github.com/FusionWowCMS/FusionCMS">
-    <img src="application/themes/default/assets/images/logo/fusion-logo-docker.svg" alt="FusionCMS Docker Logo">
+    <img src="[application/themes/default/assets/images/logo/fusion-logo-docker.svg](https://github.com/Dark-MMO/FusionCMS-Docker/blob/main/application/themes/default/assets/images/logo/fusion-logo-docker.svg)" alt="FusionCMS Docker Logo">
   </a>
 
 <h3 align="center">FusionCMS-Docker</h3>
