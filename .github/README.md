@@ -233,13 +233,13 @@ or modified versions of its core software is prohibited.
 See [LICENSE.md](https://github.com/FusionWowCMS/FusionCMS/blob/main/LICENSE) for the complete license terms.
 
 ## Sponsor this project
-> <img src="https://raw.githubusercontent.com/Nightprince/cryptoicons/master/SVG/btc.svg" width="15" height="15"> BTC: 18yAioyePZYdvmiqMafFDP5AJ5iRCoGSP
+> <img src="" width="15" height="15"> 
 
-> <img src="https://raw.githubusercontent.com/Nightprince/cryptoicons/master/SVG/eth.svg" width="15" height="15"> ETH(ERC20): 0x8Dfe266213BCBc94AEB5002cbaC3fF102a45C2d1
+> <img src="" width="15" height="15"> 
 
-> <img src="https://raw.githubusercontent.com/Nightprince/cryptoicons/master/SVG/usdt.svg" width="15" height="15"> USDT(TRC20): 18yAioyePZYdvmiqMafFDP5AJ5iRCoGSP
+> <img src="" width="15" height="15"> 
 
-> <img src="https://raw.githubusercontent.com/Nightprince/cryptoicons/master/SVG/ton.svg" width="15" height="15"> TON: EQBUvnyxEEryVdUI9ir8Dd1EvpWGqAP9nKNXBWyWgyF2DTdz
+> <img src="" width="15" height="15"> 
 
 ## Authors & Contributors
 
@@ -255,6 +255,6 @@ This project exists thanks to:
 
 ## Links
 
-<a href="https://discord.gg/tnWTkZ7akZ">
-    <img src="https://discord.com/api/guilds/1116706973828775976/widget.png?style=banner2" alt="Discord">
+<a href="">
+    <img src="" alt="Discord">
 </a>
