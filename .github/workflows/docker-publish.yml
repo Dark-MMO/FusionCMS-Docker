@@ -1,5 +1,4 @@
-
-name: Build and Publish FusionCMS Docker Image
+name: Release and Publish FusionCMS Docker Image
 
 on:
   push:
@@ -7,23 +6,92 @@ on:
       - main
     tags:
       - 'v*'
-  workflow_dispatch:
+    # Docs and CI-only changes don't need a release (not applied to tag pushes)
+    paths-ignore:
+      - '**.md'
+      - '.github/**'
+  workflow_dispatch: # publishes immediately, no waiting
 
 permissions:
   contents: read
-  packages: write
 
 env:
   REGISTRY: ghcr.io
   IMAGE_NAME: dark-mmo/fusioncms-docker
 
 jobs:
-  build-and-push:
+  # Debounce: every new merge to main cancels the previous timer and starts a new one.
+  wait:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 75
+    concurrency:
+      group: release-wait
+      cancel-in-progress: true
+    steps:
+      - name: Wait for 1 hour without new merges
+        run: sleep 3600
+
+  release:
+    needs: wait
+    # Run after a completed wait, or when there was nothing to wait for (tag / manual)
+    if: ${{ !cancelled() && (needs.wait.result == 'success' || needs.wait.result == 'skipped') }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      packages: write
+    # Never interrupt a publish that has already started
+    concurrency:
+      group: release-publish
+      cancel-in-progress: false
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v6
+        with:
+          fetch-depth: 0 # all tags, to work out the next release number
+
+      - name: Determine version and image tags
+        id: version
+        run: |
+          set -euo pipefail
+          image="$REGISTRY/$IMAGE_NAME"
+          release=""
+          tags=()
+
+          if [[ "$GITHUB_REF_TYPE" == "tag" ]]; then
+            release="$GITHUB_REF_NAME"
+          elif [[ "$GITHUB_REF_NAME" == "main" ]]; then
+            base=$(sed -n "s/.*FusionCMSVersion'\] *= *'\([^']*\)'.*/\1/p" application/config/version.php)
+            [[ -n "$base" ]] || { echo "::error::No version found in version.php"; exit 1; }
+
+            # Reuse the tag if this commit was already released, otherwise take the next number
+            release=$(git tag --points-at HEAD --list "v$base-r*" | head -n1)
+            if [[ -z "$release" ]]; then
+              last=$(git tag --list "v$base-r*" | sed 's/.*-r//' | sort -n | tail -n1)
+              release="v$base-r$(( ${last:-0} + 1 ))"
+            fi
+            tags+=("$image:main")
+          else
+            # Manual run on another branch: image only, no release
+            tags+=("$image:${GITHUB_REF_NAME//\//-}")
+          fi
+
+          if [[ -n "$release" ]]; then
+            version="${release#v}"
+            tags+=("$image:$version")
+            # Moving tags only for X.Y.Z and X.Y.Z-rN, not for -rc, -beta etc.
+            if [[ "$version" =~ ^([0-9]+\.[0-9]+)\.[0-9]+(-r[0-9]+)?$ ]]; then
+              tags+=("$image:${version%-r*}" "$image:${BASH_REMATCH[1]}" "$image:latest")
+            fi
+          fi
+
+          {
+            echo "release=$release"
+            echo "tags<<END"
+            printf '%s\n' "${tags[@]}" | sort -u
+            echo "END"
+          } >> "$GITHUB_OUTPUT"
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
@@ -35,28 +103,32 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Generate Docker metadata
+      - name: Generate Docker labels
         id: meta
         uses: docker/metadata-action@v5
         with:
           images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}
-          tags: |
-            type=ref,event=branch
-            type=semver,pattern={{version}}
-            type=semver,pattern={{major}}.{{minor}}
-            type=raw,value=latest,enable={{is_default_branch}}
 
-      
       - name: Build and publish image
         uses: docker/build-push-action@v6
         with:
           context: .
           file: ./Dockerfile
           push: true
-          tags: ${{ steps.meta.outputs.tags }}
+          tags: ${{ steps.version.outputs.tags }}
           labels: |
             ${{ steps.meta.outputs.labels }}
             org.opencontainers.image.source=https://github.com/Dark-MMO/FusionCMS-Docker
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
+      # Created only after the image is pushed, so a failed build leaves no release
+      - name: Create GitHub release
+        if: steps.version.outputs.release != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE: ${{ steps.version.outputs.release }}
+        run: |
+          if ! gh release view "$RELEASE" >/dev/null 2>&1; then
+            gh release create "$RELEASE" --target "$GITHUB_SHA" --title "$RELEASE" --generate-notes
+          fi
