@@ -1,4 +1,4 @@
-FROM php:8.3-apache
+FROM php:8.6-apache
 
 # curl, mbstring, openssl, json, xml/dom/libxml, zlib are already compiled into the
 # official php image, so only the extensions that are NOT built in are installed here.
